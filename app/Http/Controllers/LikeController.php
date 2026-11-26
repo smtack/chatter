@@ -30,8 +30,23 @@ class LikeController extends Controller
      */
     public function toggle(Post $post)
     {
-        Auth::user()->likes()->toggle($post->id);
+        $user = auth()->user();
 
-        return back();
+        $liked = $post->likes()
+            ->where('user_id', $user->id)
+            ->exists();
+
+        if ($liked) {
+            $post->likes()->detach($user->id);
+            $liked = false;
+        } else {
+            $post->likes()->attach($user->id);
+            $liked = true;
+        }
+
+        return response()->json([
+            'liked' => $liked,
+            'likesCount' => $post->likes()->count(),
+        ]);
     }
 }

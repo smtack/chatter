@@ -16,7 +16,6 @@ Route::redirect('/', '/home');
 Route::get('lang/{lang}', LocaleController::class)->name('lang');
 
 Route::get('/search', SearchController::class);
-
 Route::get('/profile/{user:username}', ProfileController::class)->name('profile');
 
 Route::middleware('auth')->group(function() {

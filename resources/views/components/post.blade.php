@@ -74,27 +74,63 @@
         </div>
 
         {{-- Like and Reply --}}
-        <div class="mt-3 flex items-center space-x-4">
-            <form action="{{ route('post.like', $post) }}" method="POST">
-                @csrf
+        <div
+            x-data="{
+                liked: @js((bool) $post->liked_by_user),
+                likesCount: @js($post->likes_count),
+                loading: false,
 
-                <button type="submit" class="flex items-center space-x-2 cursor-pointer">
-                    @if ($post->liked_by_user)
-                        <x-icons.like-full-icon />
-                    @else
-                        <x-icons.like-icon />
-                    @endif
+                async toggleLike() {
+                    if (this.loading) return;
 
-                    <span>{{ $post->likes_count }}</span>
-                </button>
-            </form>
-            <form action="/posts/{{ $post->id }}" method="GET">
-                <button type="submit" class="flex items-center space-x-2 cursor-pointer">
+                    this.loading = true;
+
+                    try {
+                        const response = await fetch('{{ route('post.like', $post) }}', {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            },
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Unable to update like');
+                        }
+
+                        const data = await response.json();
+
+                        this.liked = data.liked;
+                        this.likesCount = data.likesCount;
+                    } catch (error) {
+                        console.error(error);
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }"
+            class="mt-3 flex items-center space-x-4"
+        >
+            <button
+                type="button"
+                @click="toggleLike()"
+                :disabled="loading"
+                class="inline-flex items-center gap-2 cursor-pointer"
+            >
+                <x-icons.like-icon x-show="!liked" class="w-4 h-4 shrink-0" />
+                <x-icons.like-full-icon x-show="liked" class="w-4 h-4 shrink-0" />
+            </button>
+            <span x-text="likesCount"></span>
+
+            <button
+                type="button"
+                class="inline-flex items-center gap-2 cursor-pointer"
+            >
+                <a href="/posts/{{ $post->id }}">
                     <x-icons.reply-icon />
-
-                    <span>{{ $post->replies_count }}</span>
-                </button>
-            </form>
+                </a>
+            </button>
+            <span>{{ $post->replies_count }}</span>
         </div>
     </div>
 </div>
