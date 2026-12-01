@@ -15,15 +15,16 @@ Route::redirect('/', '/home');
 
 Route::get('lang/{lang}', LocaleController::class)->name('lang');
 
-Route::get('/search', SearchController::class);
-Route::get('/profile/{user:username}', ProfileController::class)->name('profile');
-
 Route::middleware('auth')->group(function() {
     // Pages
     Route::get('/home', HomeController::class)->name('home');
     Route::get('/explore', ExploreController::class)->name('explore');
+    Route::get('/likes', [LikeController::class, 'index'])->name('likes');
+    Route::get('/friends', [FriendshipController::class, 'index'])->name('friends');
+    Route::get('/profile/{user:username}', ProfileController::class)->name('profile');
+    Route::get('/search', SearchController::class)->name('search');
 
-    // Post Routes
+    // Posts
     Route::post('/posts/{profile}', [PostController::class, 'store'])->name('posts.store');
     Route::get('/posts/{post}', [PostController::class, 'show']);
     Route::get('/posts/{post}/edit', [PostController::class, 'edit']);
@@ -31,18 +32,16 @@ Route::middleware('auth')->group(function() {
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
     Route::delete('/posts/{post}/image', [PostController::class, 'destroyImage'])->name('posts.destroy-image');
 
-    // Reply Routes
+    // Replies
     Route::post('/replies/{post}', [ReplyController::class, 'store']);
     Route::get('/replies/{reply}/edit', [ReplyController::class, 'edit']);
     Route::put('/replies/{reply}', [ReplyController::class, 'update']);
     Route::delete('/replies/{reply}', [ReplyController::class, 'destroy']);
 
     // Likes
-    Route::get('/likes', [LikeController::class, 'index'])->name('likes');
     Route::post('/posts/{post}/like', [LikeController::class, 'toggle'])->name('post.like');
 
     // Friends
-    Route::get('/friends', [FriendshipController::class, 'index'])->name('friends');
     Route::post('/friends/{user}/add', [FriendshipController::class, 'addFriend'])->name('friends.add');
     Route::patch('/friends/{user}/accept', [FriendshipController::class, 'acceptFriendRequest'])->name('friends.accept');
     Route::delete('/friends/{user}/remove', [FriendshipController::class, 'removeFriend'])->name('friends.remove');
