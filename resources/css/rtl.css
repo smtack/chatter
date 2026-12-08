@@ -1,0 +1,13 @@
+/* RTL layout adjustments */
+
+[dir="rtl"] {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Reverse directional icons where appropriate */
+[dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+}
+
+/* Custom adjustments for RTL layout */

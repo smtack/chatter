@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html
-    lang="en"
+    lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}"
     x-data="{
         theme: localStorage.getItem('theme') || 'themeLight',
 
@@ -224,8 +225,9 @@
 
     <footer class="mt-24 mb-12">
         <div class="flex justify-center gap-2 text-xs">
-            <a class="text-[--link] hover:underline" href="{{ route('lang', ['lang' => 'en']) }}">English</a>
-            <a class="text-[--link] hover:underline" href="{{ route('lang', ['lang' => 'fr']) }}">French</a>
+            <a class="text-[--link] hover:underline" href="{{ route('lang', ['lang' => 'en']) }}">EN</a>
+            <a class="text-[--link] hover:underline" href="{{ route('lang', ['lang' => 'fr']) }}">FR</a>
+            <a class="text-[--link] hover:underline" href="{{ route('lang', ['lang' => 'ar']) }}">AR</a>
         </div>
 
         <div class="mt-6 flex justify-center gap-2">
